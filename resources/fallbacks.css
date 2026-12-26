@@ -1,0 +1,21 @@
+:root {
+  --font-fallback-symbols: "Apple Color Emoji", "Noto Sans Math", "Noto Music",
+    "Noto Sans Symbols", "Noto Sans Symbols 2", "Noto Color Emoji", "Noto Emoji";
+  --font-fallback-sans-serif: "Noto Sans", var(--font-fallback-symbols),
+    ui-sans-serif, system-ui, sans-serif;
+  --font-fallback-sans: var(--font-fallback-sans-serif);
+  --font-fallback-base: var(--font-fallback-sans-serif);
+  --font-fallback-serif: "Noto Serif", Charter, "Bitstream Charter",
+    "Sitka Text", var(--font-fallback-symbols), ui-serif, serif;
+  --font-fallback-old-style: "Iowan Old Style", "Palatino Linotype",
+    "URW Palladio L", P052, var(--font-fallback-serif);
+  --font-fallback-monospace: "Noto Sans Mono", "Noto Mono",
+    var(--font-fallback-symbols), ui-monospace, "Cascadia Code",
+    "Source Code Pro", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --font-fallback-didone: Didot, "Bodoni MT", "Noto Serif Display",
+    "URW Palladio L", P052, Sylfaen, var(--font-fallback-serif);
+  --font-fallback-antique: Superclarendon, "Bookman Old Style", "URW Bookman",
+    "URW Bookman L", var(--font-fallback-serif);
+  --font-fallback-classical-humanist: Optima, Candara,
+    var(--font-fallback-symbols), var(--font-fallback-sans);
+}
