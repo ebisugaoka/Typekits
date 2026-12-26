@@ -1,0 +1,137 @@
+{
+    "name": "Typekits",
+    "version": "1.0.1",
+    "description": "Configurable Adobe Fonts kits with always-on Noto fallbacks.",
+    "type": "other",
+    "requires": {
+        "MediaWiki": ">= 1.43.0"
+    },
+    "AutoloadNamespaces": {
+        "MediaWiki\\Extension\\Typekits\\": "includes/"
+    },
+    "HookHandlers": {
+        "main": {
+            "class": "MediaWiki\\Extension\\Typekits\\Hooks",
+            "services": [
+                "MainConfig"
+            ]
+        }
+    },
+    "Hooks": {
+        "BeforePageDisplay": "main"
+    },
+    "ResourceModules": {
+        "ext.typekits.fallbacks": {
+            "styles": [
+                "resources/fallbacks.css"
+            ]
+        }
+    },
+    "ResourceFileModulePaths": {
+        "localBasePath": "",
+        "remoteExtPath": "Typekits"
+    },
+    "config": {
+        "TypekitsEnabledFonts": {
+            "value": {
+                "darkmode-mono-off": false,
+                "darkmode-off-cc": false,
+                "darkmode-mono-on": true,
+                "darkmode-on-cc": true,
+                "early-sans": false,
+                "gotham": false,
+                "hardcover": true,
+                "late-serif": false,
+                "neue-frutiger-world": false,
+                "optima-nova-lt": false,
+                "optima-nova-lt-titling": false,
+                "proxima-nova": false,
+                "proxima-sera": false,
+                "pt-sans": false,
+                "pt-sans-caption": false,
+                "pt-sans-narrow": false,
+                "pt-serif": false,
+                "pt-serif-caption": false,
+                "pt-serif-narrow": false,
+                "the-henston": true,
+                "the-seasons": true,
+                "trust-1a": false,
+                "trust-3a": false,
+                "jovie-glow": false,
+                "jovie": false,
+                "calvino": false,
+                "la-mericana": true,
+                "nimbus-roman": false,
+                "estratto": false,
+                "monarcha": false,
+                "merriweather": false,
+                "differently": true,
+                "ivymazarin": true,
+                "ivyora-text": true,
+                "ivyora-display": true,
+                "ivyjournal": true,
+                "ivypresto-display": true,
+                "ivypresto-text": true,
+                "ivypresto-headline": true,
+                "gotham": false,
+                "myriad-pro": false,
+                "comma-sans": true,
+                "comma-serif": true,
+                "comma-base": false,
+                "katha": false,
+                "iowan-old-style": false, 
+                "iowan-old-style-titling": false
+            },
+            "description": "Set each family to true to enable it or false to disable it."
+        },
+        "TypekitsFontFamilies": {
+            "value": {
+                "darkmode-mono-off": "darkmode-mono-off",
+                "darkmode-off-cc": "darkmode-off-cc",
+                "darkmode-mono-on": "darkmode-mono-on",
+                "darkmode-on-cc": "darkmode-on-cc",
+                "early-sans": "early-sans-variable",
+                "gotham": "gotham-narrow",
+                "hardcover": "hardcover-vf",
+                "late-serif": "late-serif-variable",
+                "neue-frutiger-world": "neue-frutiger-world",
+                "optima-nova-lt": "optima-nova-lt-pro",
+                "optima-nova-lt-titling": "optima-nova-lt-pro-titling",
+                "proxima-nova": "proxima-nova",
+                "proxima-sera": "proxima-sera",
+                "pt-sans": "pt-sans",
+                "pt-serif": "pt-serif",
+                "the-henston": "the-henston",
+                "the-seasons": "the-seasons",
+                "trust-1a": "trust-1a",
+                "trust-3a": "trust-3a",
+                "jovie-glow": "jovie-glow",
+                "jovie": "jovie",
+                "calvino": "calvino",
+                "la-mericana": "la-mericana",
+                "nimbus-roman": "nimbus-roman",
+                "estratto": "estratto",
+                "monarcha": "monarcha",
+                "merriweather": "merriweather",
+                "differently": "differently",
+                "ivymazarin": "ivymazarin-vf",
+                "ivyora-text": "ivyora-text",
+                "ivyora-display": "ivyora-display",
+                "ivyjournal": "ivyjournal",
+                "ivypresto-display": "ivypresto-display",
+                "ivypresto-text": "ivypresto-text",
+                "ivypresto-headline": "ivypresto-headline",
+                "gotham": "gotham",
+                "myriad-pro": "myriad-pro",
+                "comma-sans": "comma-sans",
+                "comma-serif": "comma-serif",
+                "comma-base": "comma-base",
+                "katha": "katha-latin",
+                "iowan-old-style": "iowan-old-style-bt",
+                "iowan-old-style-titling": "iowan-old-style-bt-titling"
+            },
+            "description": "CSS family names published in your Adobe Fonts kits."
+        }
+    },
+    "manifest_version": 2
+}
