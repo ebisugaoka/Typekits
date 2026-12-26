@@ -3,7 +3,9 @@ namespace MediaWiki\Extension\Typekits;
 use InvalidArgumentException;
 use MediaWiki\Config\Config;
 use MediaWiki\Html\Html;
-use MediaWiki\Output\Hook\BeforePageDisplayHook; /** Server-side font switches, independent of skin and user preferences. */
+use MediaWiki\Output\Hook\BeforePageDisplayHook;
+
+/** Server-side font switches, independent of skin and user preferences. */
 class Hooks implements BeforePageDisplayHook
 {
   private Config $config;
@@ -74,34 +76,16 @@ class Hooks implements BeforePageDisplayHook
         "Typekits configuration must use arrays."
       );
     }
-    $out->addHeadItem(
-      "typekits-resource-hints",
-      implode("\n", [
-        Html::element("link", [
-          "rel" => "preconnect",
-          "href" => "https://fonts.bunny.net",
-        ]),
-        Html::element("link", [
-          "rel" => "dns-prefetch",
-          "href" => "//use.typekit.net",
-        ]),
-        Html::element("link", [
-          "rel" => "dns-prefetch",
-          "href" => "//p.typekit.net",
-        ]),
-      ])
-    );
-    $out->addHeadItem(
-      "typekits-noto",
-      Html::element("link", [
-        "rel" => "stylesheet",
-        "href" => self::NOTO_URL,
-      ])
-    );
+    $out->addLink(["rel" => "preconnect", "href" => "https://fonts.bunny.net"]);
+    $out->addLink(["rel" => "dns-prefetch", "href" => "//use.typekit.net"]);
+    $out->addLink(["rel" => "dns-prefetch", "href" => "//p.typekit.net"]);
+    $out->addLink(["rel" => "stylesheet", "href" => self::NOTO_URL]);
     $out->addModuleStyles("ext.typekits.fallbacks");
+
+    $kits = [];
     $variables = [];
     foreach (self::FONTS as $key => [$kit, $defaultFamily, $fallback]) {
-      $active = $enabled[$key] ?? true;
+      $active = array_key_exists($key, $enabled) ? $enabled[$key] : false;
       if (!is_bool($active)) {
         throw new InvalidArgumentException(
           "TypekitsEnabledFonts[$key] must be true or false."
@@ -110,7 +94,7 @@ class Hooks implements BeforePageDisplayHook
       if (!$active) {
         continue;
       }
-      $family = $families[$key] ?? $defaultFamily;
+      $family = array_key_exists($key, $families) ? $families[$key] : $defaultFamily;
       // Only plain family names are accepted: no CSS syntax or HTML.
       if (
         !is_string($family) ||
@@ -120,17 +104,20 @@ class Hooks implements BeforePageDisplayHook
           "Invalid Typekits CSS family name for $key."
         );
       }
-      $out->addHeadItem(
-        "typekits-" . $key,
-        Html::element("link", [
-          "rel" => "stylesheet",
-          "href" => "https://use.typekit.net/$kit.css",
-        ])
-      );
+      $kits[$kit] = true;
       $variables[] = "--font-family-$key: \"$family\", var(--font-fallback-$fallback);";
     }
+    foreach (array_keys($kits) as $kit) {
+      $out->addLink([
+        "rel" => "stylesheet",
+        "href" => "https://use.typekit.net/$kit.css",
+      ]);
+    }
     if ($variables) {
-      $out->addInlineStyle(":root { " . implode(" ", $variables) . " }");
+      $out->addHeadItem(
+        "typekits-variables",
+        Html::inlineStyle(":root { " . implode(" ", $variables) . " }")
+      );
     }
   }
 }
