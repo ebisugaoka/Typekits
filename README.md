@@ -1,66 +1,93 @@
-# Typekits 1.0.1
+# Typekits 1.1.0
 
-A MediaWiki extension for configurable Adobe Fonts loading and always-on Noto fallbacks. Targets MediaWiki 1.46; requires 1.43 or newer. No npm, Composer, database update, or sudo needed.
-
-## Installation
-
-1. Extract the Typekits folder into your MediaWiki extensions directory.
-2. Remove the font links and resource hints from the old BeforePageDisplay hook to prevent duplicate loading. Keep system-preferences.js in its existing hook if you still use it; this extension does not replace that script.
-3. Add `wfLoadExtension( 'Typekits' );` to LocalSettings.php.
-4. Copy the switches from LocalSettings.example.php and set any unwanted families to false.
-
-All 17 Adobe families are enabled by default. Unspecified switches stay enabled. Settings are site-wide booleans, not per-user preferences. Disabling a family removes its link and its variable. The supplied Bunny stylesheet and three resource hints remain present even if all Adobe families are disabled.
-
-## CSS usage
-
-```css
-body {
-    font-family: var(--font-family-darkmode-on-cc, var(--font-fallback-sans));
-}
-pre, code {
-    font-family: var(--font-family-darkmode-mono-on, var(--font-fallback-monospace));
-}
-```
-
-Use the second argument of var() where a family might be disabled. Loading fonts and exposing variables does not assign them to page elements.
-
-## Family registry
-
-| Switch | Variable | Kit | Fallback | Default CSS family name |
-| --- | --- | --- | --- | --- |
-| `darkmode-mono-on` | `--font-family-darkmode-mono-on` | `kls6vob` | monospace | `darkmode-mono-on` |
-| `darkmode-on-cc` | `--font-family-darkmode-on-cc` | `enq4uot` | sans | `darkmode-on-cc` |
-| `early-sans` | `--font-family-early-sans` | `lve1qcg` | sans | `early-sans-variable` |
-| `gotham-narrow` | `--font-family-gotham-narrow` | `oco8nnt` | sans | `gotham-narrow` |
-| `hardcover` | `--font-family-hardcover` | `gcb6fka` | serif | `hardcover-vf` |
-| `late-serif` | `--font-family-late-serif` | `odv1vbp` | serif | `late-serif-variable` |
-| `neue-frutiger-world` | `--font-family-neue-frutiger-world` | `kpd4hmf` | sans | `neue-frutiger-world` |
-| `optima-nova-lt` | `--font-family-optima-nova-lt` | `kgl8dan` | sans | `optima-nova-lt-pro` |
-| `optima-nova-lt-titling` | `--font-family-optima-nova-lt-titling` | `bna8epi` | sans | `optima-nova-lt-pro-titling` |
-| `proxima-nova` | `--font-family-proxima-nova` | `xej8fvq` | sans | `proxima-nova` |
-| `proxima-sera` | `--font-family-proxima-sera` | `wqb2luw` | serif | `proxima-sera` |
-| `pt-sans` | `--font-family-pt-sans` | `mzh1xjy` | sans | `pt-sans` |
-| `pt-serif` | `--font-family-pt-serif` | `rid2eib` | serif | `pt-serif` |
-| `the-henston` | `--font-family-the-henston` | `jjv4ikq` | serif | `the-henston` |
-| `the-seasons` | `--font-family-the-seasons` | `yjl5byn` | serif | `the-seasons` |
-| `trust-1a` | `--font-family-trust-1a` | `zpp0qgm` | sans | `trust-1a` |
-| `trust-3a` | `--font-family-trust-3a` | `kid0cxf` | serif | `trust-3a` |
-
-## Family-name overrides
-
-The kit IDs, CSS family names, and configuration keys match the supplied registry. Both Optima families use sans fallbacks. You can still override a family name without editing the extension:
+MediaWiki 1.47.2 review build. The manifest retains the original 1.43 minimum.
+Copy the Typekits directory to extensions/Typekits and put this in LocalSettings.php.
 
 ```php
-$wgTypekitsFontFamilies['optima-nova-lt'] = 'optima-nova-lt-pro';
+wfLoadExtension( 'Typekits' );
 ```
 
-Hardcover, The Henston, and The Seasons use serif fallbacks. Change the fallback category in includes/Hooks.php if you prefer another classification. Generic family names are placed after the symbol fonts as requested. Removed the unresolved LESS interpolation @{symbols}; this is plain CSS.
+Remove any old hook that adds the same font links. Existing installations can keep their load line.
+Use individual overrides to preserve all other defaults.
 
-## Validation and limits
+```php
+$wgTypekitsEnabledFonts['gotham-narrow'] = true;
+$wgTypekitsEnabledFonts['ivyora-text'] = false;
+// Example of an optional CSS family override
+$wgTypekitsFontFamilies['pt-serif'] = 'pt-serif-pro';
+```
 
-Validated manifest JSON, all 17 kit mappings, default switches, variable names, Noto URL families/weights, and zip contents. PHP CLI and a MediaWiki installation were unavailable, so PHP lint and live MediaWiki integration were not run. No font binaries are bundled. Existing CSP restrictions must permit the external providers, as with the original links.
+Use boolean switches and plain family names. Rename existing katha settings to katha-latin.
+Gotham and Gotham Narrow have independent switches. Both default off, as does Katha Latin.
+Review any old PT or Iowan overrides. The table follows the supplied PHP registry, including
+the Iowan titling mapping. Confirm those names against the published Adobe projects.
 
+Bunny Noto and the local fallback module load even with all switches off.
+A shared Adobe project loads once if any of its families are active. Disabling a switch
+removes its variable, though the project may still supply that face.
+Apply the variables in your skin or site CSS.
 
-## Changes in 1.0.1
+```css
+body { font-family: var(--font-family-darkmode-on-cc, var(--font-fallback-sans)); }
+code { font-family: var(--font-family-darkmode-mono-on, var(--font-fallback-monospace)); }
+```
 
-Updated all family names to the supplied Typekit CSS names and added Optima Nova LT Titling. Configuration keys and variable suffixes changed from darkmode-on-mono to darkmode-mono-on, pt-sans-pro to pt-sans, and pt-serif-pro to pt-serif. Update existing LocalSettings and CSS references to these keys.
+## Live check
+
+After deployment, reload an uncached wiki page and run the contents of tests/check-page.js
+in the browser console. It reads the page without changing it. Compare its enabled rows
+with your settings. Check the Network panel for failed stylesheet or font requests and the
+browser's rendered fonts panel on an element using your chosen family. The script checks
+registered faces, not glyph coverage or successful font downloads.
+
+## Registry
+
+| Switch and --font-family- suffix | Default | Project | CSS family | Fallback |
+| --- | --- | --- | --- | --- |
+| `darkmode-mono-off` | off | `tpt1ubs` | `darkmode-mono-off` | monospace |
+| `darkmode-off-cc` | off | `inn6pos` | `darkmode-off-cc` | sans |
+| `darkmode-mono-on` | on | `kls6vob` | `darkmode-mono-on` | monospace |
+| `darkmode-on-cc` | on | `enq4uot` | `darkmode-on-cc` | sans |
+| `early-sans` | off | `lve1qcg` | `early-sans-variable` | sans |
+| `gotham-narrow` | off | `oco8nnt` | `gotham-narrow` | sans |
+| `hardcover` | on | `gcb6fka` | `hardcover-vf` | serif |
+| `late-serif` | off | `odv1vbp` | `late-serif-variable` | serif |
+| `neue-frutiger-world` | off | `kpd4hmf` | `neue-frutiger-world` | sans |
+| `optima-nova-lt` | off | `kgl8dan` | `optima-nova-lt-pro` | sans |
+| `optima-nova-lt-titling` | off | `bna8epi` | `optima-nova-lt-pro-titling` | sans |
+| `proxima-nova` | off | `xej8fvq` | `proxima-nova` | sans |
+| `proxima-sera` | off | `wqb2luw` | `proxima-sera` | serif |
+| `the-henston` | on | `jjv4ikq` | `the-henston` | serif |
+| `the-seasons` | on | `yjl5byn` | `the-seasons` | serif |
+| `trust-1a` | off | `zpp0qgm` | `trust-1a` | sans |
+| `trust-3a` | off | `kid0cxf` | `trust-3a` | serif |
+| `jovie-glow` | off | `ojs6fgb` | `jovie-glow` | serif |
+| `jovie` | off | `nau2avx` | `jovie` | serif |
+| `calvino` | off | `fqk0vtp` | `calvino` | serif |
+| `la-mericana` | on | `yer0gfn` | `la-mericana` | serif |
+| `nimbus-roman` | off | `pmz2qpy` | `nimbus-roman` | serif |
+| `estratto` | off | `tkg2lry` | `estratto` | serif |
+| `monarcha` | off | `odp0wju` | `monarcha` | serif |
+| `merriweather` | off | `gac1axk` | `merriweather` | serif |
+| `differently` | on | `wze7sch` | `differently` | serif |
+| `ivymazarin` | on | `hlt4wpq` | `ivymazarin-vf` | serif |
+| `ivyora-text` | on | `hdr8gsm` | `ivyora-text` | serif |
+| `ivyora-display` | on | `hdr8gsm` | `ivyora-display` | serif |
+| `ivyjournal` | on | `dud8mzh` | `ivyjournal` | serif |
+| `ivypresto-display` | on | `ouh3xfe` | `ivypresto-display` | serif |
+| `ivypresto-text` | on | `ouh3xfe` | `ivypresto-text` | serif |
+| `ivypresto-headline` | on | `ouh3xfe` | `ivypresto-headline` | serif |
+| `gotham` | off | `bdg7ton` | `gotham` | sans |
+| `myriad-pro` | off | `cpa3wtf` | `myriad-pro` | sans |
+| `comma-sans` | on | `zzf5fqc` | `comma-sans` | sans |
+| `comma-serif` | on | `edc7dml` | `comma-serif` | serif |
+| `comma-base` | off | `ecn3pap` | `comma-base` | sans |
+| `katha-latin` | off | `lum0hmc` | `katha-latin` | serif |
+| `iowan-old-style-titling` | off | `htx4wzs` | `iowan-old-style-bt-pro` | serif |
+| `iowan-old-style` | off | `uqy8tea` | `iowan-old-style-bt` | serif |
+| `pt-serif` | off | `qab3uxs` | `pt-serif-pro` | serif |
+| `pt-serif-narrow` | off | `saz2iej` | `pt-serif-pro-narrow` | serif |
+| `pt-sans-narrow` | off | `pop0eke` | `pt-sans-pro-narrow` | sans |
+| `pt-sans` | off | `qho0ddd` | `pt-sans-pro` | sans |
+| `pt-serif-caption` | off | `bsl3xtx` | `pt-serif-pro-caption` | serif |
+| `pt-sans-caption` | off | `mth5zxx` | `pt-sans-pro-caption` | sans |
